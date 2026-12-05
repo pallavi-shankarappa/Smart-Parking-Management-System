@@ -120,5 +120,6 @@ This project is licensed under the MIT License. See the LICENSE file for details
 <img width="1600" height="1204" alt="image" src="https://github.com/user-attachments/assets/3252a58c-a068-45f5-af11-e9290058a31d" />
 <img width="1599" height="712" alt="image" src="https://github.com/user-attachments/assets/8012166b-2c86-4939-97a9-c8919026a6b5" />
 
-live video
+**Live Demo**
+https://drive.google.com/file/d/1l-0-WlM8sltsYYtRrw9K73BEgtMfFUi-/view?usp=drivesdk
 
