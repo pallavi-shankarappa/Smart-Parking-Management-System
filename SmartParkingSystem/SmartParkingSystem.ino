@@ -1,22 +1,11 @@
 
 #include <Wire.h>
 #include <LiquidCrystal_I2C.h>
-
-// Initialize LCD (I2C address: 0x27, 16 columns, 2 rows)
 LiquidCrystal_I2C lcd(0x27, 16, 2);
-
-// Parking configuration
 const int TOTAL_SLOTS = 4;
 const int sensorPins[TOTAL_SLOTS] = {2, 3, 4, 5};
-
-// Most IR obstacle sensors give LOW when a vehicle is detected.
-// Change to HIGH if your sensor works in the opposite way.
 const int DETECTED = LOW;
-
-// Debouncing configuration
 const unsigned long DEBOUNCE_TIME = 60;
-
-// Parking slot states
 bool slotOccupied[TOTAL_SLOTS] = {false, false, false, false};
 bool lastRawState[TOTAL_SLOTS];
 bool stableState[TOTAL_SLOTS];
@@ -25,16 +14,11 @@ unsigned long lastChangeTime[TOTAL_SLOTS];
 
 int availableSlots = TOTAL_SLOTS;
 int occupiedSlots = 0;
-
-// Dashboard refresh intervals
 unsigned long lastLCDUpdate = 0;
 unsigned long lastSerialUpdate = 0;
 
 const unsigned long LCD_INTERVAL = 500;
 const unsigned long SERIAL_INTERVAL = 1000;
-
-
-// Calculate available and occupied slots
 void calculateParkingStatus() {
 
     occupiedSlots = 0;
@@ -49,8 +33,6 @@ void calculateParkingStatus() {
     availableSlots = TOTAL_SLOTS - occupiedSlots;
 }
 
-
-// Read sensors and update parking slot states
 void readSensors() {
 
     unsigned long currentTime = millis();
@@ -58,15 +40,11 @@ void readSensors() {
     for (int i = 0; i < TOTAL_SLOTS; i++) {
 
         bool currentReading = digitalRead(sensorPins[i]);
-
-        // Detect a change in sensor reading
         if (currentReading != lastRawState[i]) {
 
             lastRawState[i] = currentReading;
             lastChangeTime[i] = currentTime;
         }
-
-        // Accept the reading after it remains stable
         if (currentTime - lastChangeTime[i] >= DEBOUNCE_TIME) {
 
             if (stableState[i] != currentReading) {
@@ -79,8 +57,6 @@ void readSensors() {
     }
 }
 
-
-// Display parking information on LCD
 void displayLCD() {
 
     lcd.setCursor(0, 0);
@@ -111,8 +87,6 @@ void displayLCD() {
     }
 }
 
-
-// Display parking dashboard on Serial Monitor
 void displayDashboard() {
 
     Serial.println();
@@ -148,13 +122,9 @@ void displayDashboard() {
     Serial.println("================================");
 }
 
-
-// Arduino setup
 void setup() {
 
     Serial.begin(9600);
-
-    // Configure IR sensor pins
     for (int i = 0; i < TOTAL_SLOTS; i++) {
 
         pinMode(sensorPins[i], INPUT);
@@ -168,8 +138,6 @@ void setup() {
 
         lastChangeTime[i] = millis();
     }
-
-    // Initialize LCD
     lcd.init();
     lcd.backlight();
 
@@ -189,27 +157,16 @@ void setup() {
     displayDashboard();
 }
 
-
-// Main loop
 void loop() {
-
-    // Continuously read all IR sensors
     readSensors();
-
-    // Update available and occupied slot counts
     calculateParkingStatus();
-
     unsigned long currentTime = millis();
-
-    // Refresh LCD
     if (currentTime - lastLCDUpdate >= LCD_INTERVAL) {
 
         displayLCD();
 
         lastLCDUpdate = currentTime;
     }
-
-    // Refresh Serial Monitor dashboard
     if (currentTime - lastSerialUpdate >= SERIAL_INTERVAL) {
 
         displayDashboard();
